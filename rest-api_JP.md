@@ -21,6 +21,7 @@
       - [注文情報を取得する](#%E6%B3%A8%E6%96%87%E6%83%85%E5%A0%B1%E3%82%92%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B)
       - [新規注文を行う](#%E6%96%B0%E8%A6%8F%E6%B3%A8%E6%96%87%E3%82%92%E8%A1%8C%E3%81%86)
       - [注文をキャンセルする](#%E6%B3%A8%E6%96%87%E3%82%92%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%99%E3%82%8B)
+      - [注文のキャンセルをリクエストする](#%E6%B3%A8%E6%96%87%E3%81%AE%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%82%92%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%E3%81%99%E3%82%8B)
       - [注文をキャンセルする(複数)](#%E6%B3%A8%E6%96%87%E3%82%92%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%99%E3%82%8B%E8%A4%87%E6%95%B0)
       - [注文情報を取得する(複数)](#%E6%B3%A8%E6%96%87%E6%83%85%E5%A0%B1%E3%82%92%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B%E8%A4%87%E6%95%B0)
       - [アクティブな注文を取得する](#%E3%82%A2%E3%82%AF%E3%83%86%E3%82%A3%E3%83%96%E3%81%AA%E6%B3%A8%E6%96%87%E3%82%92%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B)
@@ -538,6 +539,60 @@ curl -H "ACCESS-KEY: $API_KEY" -H "ACCESS-NONCE: $ACCESS_NONCE" -H "ACCESS-SIGNA
     "triggered_at": 0,
     "trigger_price": "string",
     "status": "string"
+  }
+}
+```
+
+#### 注文のキャンセルをリクエストする
+
+キャンセル完了を待たず、受け付け結果のみを返します。成功はキャンセルを受け付けたことを示します。完了はプライベートストリームの[注文変更通知 `spot_order`](private-stream_JP.md#注文変更通知-spot_order)の `status`、または[注文情報を取得する](#注文情報を取得する)の `status` で確認できます。注文が存在しない、すでにキャンセル済み、すでに約定済みの場合は[注文をキャンセルする](#注文をキャンセルする)と同じエラーになります。
+
+```txt
+POST /user/spot/cancel_order_request
+```
+
+**Parameters(requestBody):**
+
+Name | Type | Mandatory | Description
+------------ | ------------ | ------------ | ------------
+pair | string | YES | 通貨ペア: [ペア一覧](pairs.md)
+order_id | number | YES | 注文ID
+
+**Response:**
+
+Name | Type | Description
+------------ | ------------ | ------------
+order_id | number | order id
+pair | string | 通貨ペア: [ペア一覧](pairs.md)
+
+**サンプルコード:**
+
+<details>
+<summary>Curl</summary>
+<p>
+
+```sh
+export API_KEY=___your api key___
+export API_SECRET=___your api secret___
+export ACCESS_NONCE="$(date +%s)000"
+export REQUEST_BODY='{"pair": "xrp_jpy", "order_id": 1}'
+export ACCESS_SIGNATURE="$(echo -n "$ACCESS_NONCE$REQUEST_BODY" | openssl dgst -sha256 -hmac "$API_SECRET" | awk '{print $NF}')"
+
+curl -H "ACCESS-KEY: $API_KEY" -H "ACCESS-NONCE: $ACCESS_NONCE" -H "ACCESS-SIGNATURE: $ACCESS_SIGNATURE" -H "Content-Type: application/json" -d "$REQUEST_BODY" "https://api.bitbank.cc/v1/user/spot/cancel_order_request"
+```
+
+</p>
+</details>
+
+
+**レスポンスのフォーマット:**
+
+```json
+{
+  "success": 1,
+  "data": {
+    "order_id": 0,
+    "pair": "string"
   }
 }
 ```

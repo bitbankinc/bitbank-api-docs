@@ -21,6 +21,7 @@
       - [Fetch order information](#fetch-order-information)
       - [Create new order](#create-new-order)
       - [Cancel order](#cancel-order)
+      - [Request order cancellation](#request-order-cancellation)
       - [Cancel multiple orders](#cancel-multiple-orders)
       - [Fetch multiple orders](#fetch-multiple-orders)
       - [Fetch active orders](#fetch-active-orders)
@@ -530,6 +531,60 @@ curl -H "ACCESS-KEY: $API_KEY" -H "ACCESS-NONCE: $ACCESS_NONCE" -H "ACCESS-SIGNA
     "triggered_at": 0,
     "trigger_price": "string",
     "status": "string"
+  }
+}
+```
+
+#### Request order cancellation
+
+This endpoint returns only the acceptance result and does not wait for the cancellation to complete. A successful response means the cancellation was accepted. Confirm completion with the `status` of the private stream [method: spot_order](private-stream.md#method-spot_order), or the `status` of [Fetch order information](#fetch-order-information). If the order does not exist, is already canceled, or is already filled, this endpoint returns the same error as [Cancel order](#cancel-order).
+
+```txt
+POST /user/spot/cancel_order_request
+```
+
+**Parameters(requestBody):**
+
+Name | Type | Mandatory | Description
+------------ | ------------ | ------------ | ------------
+pair | string | YES | pair enum: [pair list](pairs.md)
+order_id | number | YES | order id
+
+**Response:**
+
+Name | Type | Description
+------------ | ------------ | ------------
+order_id | number | order id
+pair | string | pair enum: [pair list](pairs.md)
+
+**Sample code:**
+
+<details>
+<summary>Curl</summary>
+<p>
+
+```sh
+export API_KEY=___your api key___
+export API_SECRET=___your api secret___
+export ACCESS_NONCE="$(date +%s)000"
+export REQUEST_BODY='{"pair": "xrp_jpy", "order_id": 1}'
+export ACCESS_SIGNATURE="$(echo -n "$ACCESS_NONCE$REQUEST_BODY" | openssl dgst -sha256 -hmac "$API_SECRET" | awk '{print $NF}')"
+
+curl -H "ACCESS-KEY: $API_KEY" -H "ACCESS-NONCE: $ACCESS_NONCE" -H "ACCESS-SIGNATURE: $ACCESS_SIGNATURE" -H "Content-Type: application/json" -d "$REQUEST_BODY" "https://api.bitbank.cc/v1/user/spot/cancel_order_request"
+```
+
+</p>
+</details>
+
+
+**Response format:**
+
+```json
+{
+  "success": 1,
+  "data": {
+    "order_id": 0,
+    "pair": "string"
   }
 }
 ```
