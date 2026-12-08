@@ -1,5 +1,11 @@
-# CHANGELOG for Bitbank's API (2026-11-20)
+# CHANGELOG for Bitbank's API (2026-12-04)
 
+## 2026-12-04
+* Added a POST /user/spot/cancel_order_request endpoint to
+  * `rest-api.md`
+  * `rest-api_JP.md`
+
+---
 ## 2026-11-20
 * Updated docs
   * `pairs.md`
